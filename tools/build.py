@@ -149,6 +149,20 @@ NAV = [("Śluby", "#sluby"), ("Chrzty", "#chrzty"), ("Sesje", "#sesje"), ("Cenni
        ("O mnie", "#o-mnie"), ("Kontakt", "#kontakt")]
 
 
+# Polska typografia: jednoliterowe słowa (a, i, o, u, w, z) nie zostają na końcu linii,
+# tylko przechodzą do następnej razem z kolejnym słowem (twarda spacja).
+_SIEROTKA = re.compile(r"(?<!\w)([aiouwzAIOUWZ])\s+(?=\S)")
+_NIE_RUSZAC = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<[^>]*>)", re.S | re.I)
+
+
+def sierotki(html):
+    """Wstawia twarde spacje po jednoliterowych słowach, tylko w tekście (nie w tagach i skryptach)."""
+    parts = _NIE_RUSZAC.split(html)
+    for i in range(0, len(parts), 2):
+        parts[i] = _SIEROTKA.sub("\\1\u00a0", parts[i])
+    return "".join(parts)
+
+
 def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home, current,
                main, extra, contact_text, contact_links):
     """Wspólny szablon: nagłówek, menu, treść, stopka z kontaktem."""
@@ -231,7 +245,7 @@ def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home,
 </html>
 """
     with open(os.path.join(site_dir, name), "w", encoding="utf-8") as f:
-        f.write(page)
+        f.write(sierotki(page))
 
 
 def img_tag(slug, alt, meta, sizes, lazy=True):
@@ -350,7 +364,7 @@ def build(repo_dir):
   <section class="hero" aria-labelledby="h-hero">
     <div class="hero__text">
       <p class="hero__kicker">Fotograf ślubny i rodzinny</p>
-      <h1 id="h-hero">Zdjęcia, na których jesteście sobą.</h1>
+      <h1 id="h-hero">Zdjęcia, na&nbsp;których jesteście sobą.</h1>
       <p class="hero__lead">Jestem Łukasz. Fotografuję śluby, chrzty i sesje w Grodzisku Mazowieckim i okolicach. Mniej pozowania, więcej prawdziwych chwil.</p>
       {hero_cta}
     </div>
