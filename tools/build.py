@@ -125,6 +125,77 @@ def ver(site_dir, rel):
         return rel + "?v=" + hashlib.sha256(f.read()).hexdigest()[:8]
 
 
+NAV = [("Śluby", "#sluby"), ("Chrzty", "#chrzty"), ("Sesje", "#sesje"), ("Cennik", None),
+       ("O mnie", "#o-mnie"), ("Kontakt", "#kontakt")]
+
+
+def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home, current,
+               main, extra, contact_text, contact_links):
+    """Wspólny szablon: nagłówek, menu, treść, stopka z kontaktem."""
+    nav = []
+    for label, anchor in NAV:
+        if anchor is None:
+            attr = ' aria-current="page"' if current == "cennik" else ""
+            nav.append(f'    <a href="cennik"{attr}>{label}</a>')
+        elif anchor == "#kontakt":
+            nav.append(f'    <a href="#kontakt">{label}</a>')
+        else:
+            nav.append(f'    <a href="{home}{anchor}">{label}</a>')
+    ld_tag = f'\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ""
+    page = f"""<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="{esc(og_title)}">
+<meta property="og:description" content="{esc(og_desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE_URL}og-image.jpg">
+<meta name="theme-color" content="#2e4234">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{ver(site_dir, 'assets/style.css')}">{ld_tag}
+</head>
+<body>
+<a class="skip" href="#tresc">Przejdź do treści</a>
+<header class="top wrap">
+  <a class="brand" href="./">Luke Photo Art</a>
+  <nav class="nav" aria-label="Menu">
+{chr(10).join(nav)}
+  </nav>
+  <a class="btn btn--small" href="#kontakt">Sprawdź termin</a>
+</header>
+
+<main id="tresc">{main}</main>
+
+<footer class="contact" id="kontakt">
+  <div class="wrap">
+    <h2>Sprawdźmy, czy mam wolny termin</h2>
+    <p>{esc(contact_text)}</p>
+    <div class="contact__links">
+      {contact_links}
+    </div>
+    <div class="foot">
+      <span>© 2026 Luke Photo Art, Grodzisk Mazowiecki</span>
+      <span>Strona nie używa plików cookies.</span>
+    </div>
+  </div>
+</footer>
+{extra}
+<script src="{ver(site_dir, 'assets/site.js')}" defer></script>
+</body>
+</html>
+"""
+    with open(os.path.join(site_dir, name), "w", encoding="utf-8") as f:
+        f.write(page)
+
+
 def img_tag(slug, alt, meta, sizes, lazy=True):
     w, h = meta[slug]
     loading = ' loading="lazy"' if lazy else ""
@@ -217,43 +288,15 @@ def build(repo_dir):
     if PHONE:
         ld["telephone"] = phone_links()[0][4:]
 
-    page = f"""<!DOCTYPE html>
-<html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Luke Photo Art – fotograf ślubny i rodzinny, Grodzisk Mazowiecki</title>
-<meta name="description" content="Fotograf ślubny i rodzinny z okolic Grodziska Mazowieckiego. Reportaże ze ślubów i chrztów, sesje par, portrety i sesje dziecięce w plenerze. Sprawdź wolny termin.">
-<link rel="canonical" href="{SITE_URL}">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="pl_PL">
-<meta property="og:title" content="Luke Photo Art – fotograf ślubny i rodzinny">
-<meta property="og:description" content="Śluby, chrzty i sesje w plenerze. Grodzisk Mazowiecki i okolice.">
-<meta property="og:url" content="{SITE_URL}">
-<meta property="og:image" content="{SITE_URL}og-image.jpg">
-<meta name="theme-color" content="#2e4234">
-<link rel="icon" href="favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{ver(site_dir, 'assets/style.css')}">
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-</head>
-<body>
-<a class="skip" href="#tresc">Przejdź do treści</a>
-<header class="top wrap">
-  <a class="brand" href="./">Luke Photo Art</a>
-  <nav class="nav" aria-label="Menu">
-    <a href="#sluby">Śluby</a>
-    <a href="#chrzty">Chrzty</a>
-    <a href="#sesje">Sesje</a>
-    <a href="#cennik">Cennik</a>
-    <a href="#o-mnie">O mnie</a>
-    <a href="#kontakt">Kontakt</a>
-  </nav>
-  <a class="btn btn--small" href="#kontakt">Sprawdź termin</a>
-</header>
+    common = dict(site_dir=site_dir, contact_text=contact_text, contact_links=contact_links)
 
-<main id="tresc">
+    # Krótka zapowiedź cennika na stronie głównej (pełny cennik: /cennik)
+    from_prices = ", ".join(
+        f"{group.lower()} od {zl(min(a for *_, a in items))}" for group, items in PRICING
+    )
+    from_prices = from_prices[0].upper() + from_prices[1:] + "."
+
+    main = f"""
   <div class="hero wrap">
     <h1>Zdjęcia, na których jesteście sobą.</h1>
     <div class="hero__side">
@@ -274,14 +317,11 @@ def build(repo_dir):
 {''.join(sections)}
 
   <section class="section wrap" id="cennik" aria-labelledby="h-cennik">
-    <div class="section__head">
+    <div class="teaser">
       <h2 id="h-cennik">Cennik</h2>
-      <p>Dostajecie wszystkie udane zdjęcia po obróbce. Liczba przy pakiecie to gwarantowane minimum, zwykle jest ich więcej. Ceny na start, dla terminów w 2027 roku.</p>
+      <p>{esc(from_prices)} W każdym pakiecie galeria online i dojazd do 30&nbsp;km.</p>
+      <a class="btn btn--line" href="cennik">Zobacz cały cennik</a>
     </div>
-    <div class="prices">
-{pricing_html()}
-    </div>
-    <p class="prices__more">Potrzebujecie czegoś innego? <a href="#kontakt">Napiszcie</a>, przygotuję wycenę.</p>
   </section>
 
   <section class="section wrap" id="jak" aria-labelledby="h-jak">
@@ -303,22 +343,8 @@ def build(repo_dir):
       </div>
     </div>
   </section>
-</main>
-
-<footer class="contact" id="kontakt">
-  <div class="wrap">
-    <h2>Sprawdźmy, czy mam wolny termin</h2>
-    <p>{esc(contact_text)}</p>
-    <div class="contact__links">
-      {contact_links}
-    </div>
-    <div class="foot">
-      <span>© 2026 Luke Photo Art, Grodzisk Mazowiecki</span>
-      <span>Strona nie używa plików cookies.</span>
-    </div>
-  </div>
-</footer>
-
+"""
+    lightbox = """
 <dialog class="lightbox" aria-label="Podgląd zdjęcia">
   <div class="lightbox__bar">
     <span class="lightbox__count"></span>
@@ -331,13 +357,39 @@ def build(repo_dir):
   </div>
   <p class="lightbox__caption"></p>
 </dialog>
-
-<script src="{ver(site_dir, 'assets/site.js')}" defer></script>
-</body>
-</html>
 """
-    open(os.path.join(site_dir, "index.html"), "w", encoding="utf-8").write(page)
-    print("index.html written,", sum(len(s["photos"]) for s in content["sections"]), "photos")
+    write_page(
+        "index.html",
+        title="Luke Photo Art – fotograf ślubny i rodzinny, Grodzisk Mazowiecki",
+        desc="Fotograf ślubny i rodzinny z okolic Grodziska Mazowieckiego. Reportaże ze ślubów i chrztów, sesje par, portrety i sesje dziecięce w plenerze. Sprawdź wolny termin.",
+        url=SITE_URL,
+        og_title="Luke Photo Art – fotograf ślubny i rodzinny",
+        og_desc="Śluby, chrzty i sesje w plenerze. Grodzisk Mazowiecki i okolice.",
+        ld=ld, home="", current=None, main=main, extra=lightbox, **common,
+    )
+
+    cennik_main = f"""
+  <section class="section section--first wrap" aria-labelledby="h-cennik">
+    <div class="section__head">
+      <h1 id="h-cennik">Cennik</h1>
+      <p>Dostajecie wszystkie udane zdjęcia po obróbce. Liczba przy pakiecie to gwarantowane minimum, zwykle jest ich więcej. Ceny na start, dla terminów w 2027 roku.</p>
+    </div>
+    <div class="prices">
+{pricing_html()}
+    </div>
+    <p class="prices__more">Potrzebujecie czegoś innego? <a href="#kontakt">Napiszcie</a>, przygotuję wycenę. Zdjęcia z reportaży i sesji zobaczycie na <a href="./">stronie głównej</a>.</p>
+  </section>
+"""
+    write_page(
+        "cennik.html",
+        title="Cennik – Luke Photo Art, fotograf w Grodzisku Mazowieckim",
+        desc="Ceny reportaży ze ślubów, chrztów i komunii oraz sesji plenerowych. Liczba zdjęć w pakietach, dojazd i czas oddania zdjęć.",
+        url=SITE_URL + "cennik",
+        og_title="Cennik – Luke Photo Art",
+        og_desc=from_prices,
+        ld=None, home="./", current="cennik", main=cennik_main, extra="", **common,
+    )
+    print("index.html i cennik.html zapisane,", sum(len(s["photos"]) for s in content["sections"]), "zdjęć")
 
 
 if __name__ == "__main__":
