@@ -6,11 +6,45 @@ import html
 import json
 import os
 import sys
+from urllib.parse import quote
 
 SITE_URL = "https://www.lukephotoart.pl/"
 EMAIL = "kontakt@lukephotoart.pl"
 INSTAGRAM = "https://www.instagram.com/lukephotoart/"
 MAILTO = "mailto:" + EMAIL + "?subject=Zapytanie%20o%20termin"
+
+# Numer telefonu w formacie do wyświetlania, np. "600 123 456".
+# Pusty = na stronie nie ma przycisków Zadzwoń i WhatsApp.
+PHONE = ""
+WHATSAPP_TEXT = "Dzień dobry, chcę zapytać o wolny termin."
+
+# Cennik: (grupa, [(pakiet, opis, min. liczba zdjęć, cena w zł)])
+PRICING = [
+    ("Śluby", [
+        ("Ceremonia", "Ślub, życzenia, zdjęcia z rodziną i krótka sesja na miejscu. Do 3 godzin.", 60, 1200),
+        ("Ślub i wesele", "Ceremonia i wesele do około 23:00, krótka sesja w dniu ślubu. Do 8 godzin.", 175, 2900),
+        ("Cały dzień", "Przygotowania, ceremonia i wesele (do 12 godzin) oraz plener w innym dniu.", 250, 3900),
+    ]),
+    ("Chrzty", [
+        ("Kościół", "Ceremonia i zdjęcia rodzinne po mszy. Około 1,5 godziny.", 30, 450),
+        ("Kościół i przyjęcie", "Ceremonia, zdjęcia rodzinne i przyjęcie. Około 3 godzin.", 60, 750),
+        ("Cały dzień", "Przygotowania w domu, kościół i przyjęcie. Około 4 godzin.", 80, 950),
+    ]),
+    ("Komunie", [
+        ("Sesja komunijna", "W plenerze albo przy kościele. Około godziny.", 20, 400),
+        ("Kościół i przyjęcie", "Około 3 godzin. Zdjęcia w kościele, jeśli pozwala na to parafia.", 60, 1000),
+    ]),
+    ("Sesje", [
+        ("Sesja mini", "Para, rodzina, dziecko albo portret. Do godziny, w jednym miejscu.", 10, 300),
+        ("Sesja plenerowa", "Do 2 godzin, jedno lub dwa miejsca. Także sesja narzeczeńska i wieczór panieński.", 20, 450),
+    ]),
+]
+PRICING_INCLUDED = [
+    "Prywatna galeria online z hasłem. Zdjęcia pobieracie w pełnej rozdzielczości.",
+    "Dojazd do 30 km od Grodziska Mazowieckiego w cenie. Dalej ustalamy indywidualnie.",
+    "Dodatkowa godzina: 200 zł.",
+    "Gotowe zdjęcia w ciągu 3 tygodni, ze ślubów w ciągu 6 tygodni. Kilka zdjęć z wesela dostajecie już po tygodniu.",
+]
 
 TEXTS = {
     "sluby": "Reportaż od przygotowań, przez ceremonię, po wesele. Jeśli chcecie, robimy też krótki plener tylko we dwoje. Najbardziej lubię to, co dzieje się naprawdę: wzruszenie przy przysiędze, śmiech gości, płatki róż w powietrzu.",
@@ -28,6 +62,54 @@ STEPS = [
 
 def esc(s):
     return html.escape(s, quote=True)
+
+
+def zl(amount):
+    """1200 -> '1 200 zł' z twardymi spacjami."""
+    return f"{amount:,}".replace(",", "\u00a0") + "\u00a0zł"
+
+
+def zdjec(n):
+    """Odmiana: 1 zdjęcie, 2–4 zdjęcia, 5+ zdjęć (12–14 też zdjęć)."""
+    if n == 1:
+        return "zdjęcie"
+    if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
+        return "zdjęcia"
+    return "zdjęć"
+
+
+def pricing_html():
+    groups = []
+    for group, items in PRICING:
+        rows = "\n".join(
+            f'          <li class="price"><div class="price__what"><h4>{esc(name)}</h4><p>{esc(desc)}</p></div>'
+            f'<span class="price__photos">min.\u00a0{n}\u00a0{zdjec(n)}</span>'
+            f'<span class="price__amount">{zl(amount)}</span></li>'
+            for name, desc, n, amount in items
+        )
+        groups.append(f"""      <div class="prices__group">
+        <h3>{esc(group)}</h3>
+        <ul>
+{rows}
+        </ul>
+      </div>""")
+    included = "\n".join(f"          <li>{esc(t)}</li>" for t in PRICING_INCLUDED)
+    groups.append(f"""      <div class="prices__group prices__group--incl">
+        <h3>W każdym pakiecie</h3>
+        <ul>
+{included}
+        </ul>
+      </div>""")
+    return "\n".join(groups)
+
+
+def phone_links():
+    digits = "".join(c for c in PHONE if c.isdigit())
+    if len(digits) == 9:
+        digits = "48" + digits
+    tel = "tel:+" + digits
+    wa = "https://wa.me/" + digits + "?text=" + quote(WHATSAPP_TEXT)
+    return tel, wa
 
 
 def img_tag(slug, alt, meta, sizes, lazy=True):
@@ -69,10 +151,42 @@ def build(repo_dir):
     </div>
   </section>""")
 
+    steps_data = list(STEPS)
+    if PHONE:
+        steps_data[0] = ("Piszecie lub dzwonicie", steps_data[0][1].replace("Odpiszę", "Powiem"))
     steps = "\n".join(
         f'      <li><span class="n">{i}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></li>'
-        for i, (t, d) in enumerate(STEPS, 1)
+        for i, (t, d) in enumerate(steps_data, 1)
     )
+
+    prices_lo = min(a for _, items in PRICING for *_, a in items)
+    prices_hi = max(a for _, items in PRICING for *_, a in items)
+
+    if PHONE:
+        tel, wa = phone_links()
+        hero_cta = (
+            f'<div class="cta">\n'
+            f'        <a class="btn" href="{tel}">Zadzwoń: {esc(PHONE)}</a>\n'
+            f'        <a class="btn btn--line" href="{esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>\n'
+            f'        <a class="cta__mail" href="{MAILTO}">albo napisz e-mail</a>\n'
+            f'      </div>'
+        )
+        contact_text = "Zadzwońcie albo napiszcie. Podajcie datę, miejsce i rodzaj uroczystości, a powiem, czy termin jest wolny, i przygotuję wycenę."
+        contact_links = (
+            f'<a class="contact__big" href="{tel}">{esc(PHONE)}</a>\n'
+            f'      <a class="contact__big" href="{MAILTO}">{EMAIL}</a>\n'
+            f'    </div>\n'
+            f'    <div class="contact__more">\n'
+            f'      <a class="btn" href="{esc(wa)}" target="_blank" rel="noopener">Napisz na WhatsAppie</a>\n'
+            f'      <a class="contact__ig" href="{INSTAGRAM}" rel="me">Instagram: @lukephotoart</a>'
+        )
+    else:
+        hero_cta = f'<a class="btn" href="{MAILTO}">Napisz i sprawdź termin</a>'
+        contact_text = "Napiszcie datę, miejsce i rodzaj uroczystości. Odpiszę z informacją o dostępności i wyceną."
+        contact_links = (
+            f'<a class="contact__big" href="{MAILTO}">{EMAIL}</a>\n'
+            f'      <a class="contact__ig" href="{INSTAGRAM}" rel="me">Instagram: @lukephotoart</a>'
+        )
 
     ld = {
         "@context": "https://schema.org",
@@ -85,7 +199,10 @@ def build(repo_dir):
         "areaServed": "Grodzisk Mazowiecki i okolice",
         "address": {"@type": "PostalAddress", "addressLocality": "Grodzisk Mazowiecki", "addressCountry": "PL"},
         "sameAs": [INSTAGRAM],
+        "priceRange": f"{prices_lo}–{prices_hi} zł",
     }
+    if PHONE:
+        ld["telephone"] = phone_links()[0][4:]
 
     page = f"""<!DOCTYPE html>
 <html lang="pl">
@@ -116,6 +233,7 @@ def build(repo_dir):
     <a href="#sluby">Śluby</a>
     <a href="#chrzty">Chrzty</a>
     <a href="#sesje">Sesje</a>
+    <a href="#cennik">Cennik</a>
     <a href="#o-mnie">O mnie</a>
     <a href="#kontakt">Kontakt</a>
   </nav>
@@ -127,7 +245,7 @@ def build(repo_dir):
     <h1>Zdjęcia, na których jesteście sobą.</h1>
     <div class="hero__side">
       <p>Jestem Łukasz. Fotografuję śluby, chrzty i sesje w Grodzisku Mazowieckim i okolicach. Mniej pozowania, więcej prawdziwych chwil.</p>
-      <a class="btn" href="{MAILTO}">Napisz i sprawdź termin</a>
+      {hero_cta}
     </div>
   </div>
 
@@ -141,6 +259,17 @@ def build(repo_dir):
     </div>
   </div>
 {''.join(sections)}
+
+  <section class="section wrap" id="cennik" aria-labelledby="h-cennik">
+    <div class="section__head">
+      <h2 id="h-cennik">Cennik</h2>
+      <p>Dostajecie wszystkie udane zdjęcia po obróbce. Liczba przy pakiecie to gwarantowane minimum, zwykle jest ich więcej. Ceny na start, dla terminów w 2027 roku.</p>
+    </div>
+    <div class="prices">
+{pricing_html()}
+    </div>
+    <p class="prices__more">Potrzebujecie czegoś innego? <a href="#kontakt">Napiszcie</a>, przygotuję wycenę.</p>
+  </section>
 
   <section class="section wrap" id="jak" aria-labelledby="h-jak">
     <div class="section__head">
@@ -166,10 +295,9 @@ def build(repo_dir):
 <footer class="contact" id="kontakt">
   <div class="wrap">
     <h2>Sprawdźmy, czy mam wolny termin</h2>
-    <p>Napiszcie datę, miejsce i rodzaj uroczystości. Odpiszę z informacją o dostępności i wyceną.</p>
+    <p>{esc(contact_text)}</p>
     <div class="contact__links">
-      <a class="contact__mail" href="{MAILTO}">{EMAIL}</a>
-      <a class="contact__ig" href="{INSTAGRAM}" rel="me">Instagram: @lukephotoart</a>
+      {contact_links}
     </div>
     <div class="foot">
       <span>© 2026 Luke Photo Art, Grodzisk Mazowiecki</span>

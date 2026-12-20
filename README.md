@@ -10,7 +10,7 @@ Strona fotografa Luke Photo Art. Statyczna strona (HTML, CSS, trochę JS), bez c
   - `img/` – zdjęcia w dwóch rozmiarach: `<slug>-800.jpg` i `<slug>-1600.jpg`
 - `content.json` – kolejność zdjęć w galeriach, pasek zdjęć na górze i opisy (alt)
 - `img-meta.json` – wymiary zdjęć (aktualizuje `tools/prepare_images.py`)
-- `tools/build.py` – buduje `site/index.html`; teksty sekcji są na górze pliku
+- `tools/build.py` – buduje `site/index.html`; na górze pliku są teksty sekcji, cennik (`PRICING`, `PRICING_INCLUDED`) i numer telefonu (`PHONE`; pusty = bez przycisków Zadzwoń i WhatsApp)
 - `tools/prepare_images.py` – zmniejsza zdjęcia i usuwa z nich metadane (EXIF, GPS)
 
 ## Jak dodać zdjęcia
