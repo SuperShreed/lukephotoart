@@ -172,7 +172,8 @@ def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home,
 </head>
 <body>
 <a class="skip" href="#tresc">Przejdź do treści</a>
-<header class="top wrap">
+<header class="top">
+ <div class="top__in wrap">
   <a class="brand" href="./">Luke Photo Art</a>
   <nav class="nav" id="menu" aria-label="Menu">
 {chr(10).join(nav)}
@@ -182,6 +183,7 @@ def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home,
     <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
     <span class="menu-btn__label">Menu</span>
   </button>
+ </div>
 </header>
 
 <main id="tresc">{main}</main>
