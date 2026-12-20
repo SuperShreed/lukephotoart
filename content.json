@@ -1,6 +1,5 @@
 {
  "strip": [
-  "slub-01",
   "chrzest-01",
   "sesja-para-01",
   "slub-02",
@@ -203,5 +202,13 @@
     ]
    ]
   }
- ]
+ ],
+ "hero": {
+  "slug": "slub-01",
+  "alt": "Para młoda wychodzi z kościoła wśród płatków róż",
+  "big": [
+   1363,
+   2048
+  ]
+ }
 }

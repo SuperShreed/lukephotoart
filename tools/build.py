@@ -3,6 +3,7 @@
 Użycie (z katalogu repozytorium): python3 -I tools/build.py .
 """
 import hashlib
+import re
 import html
 import json
 import os
@@ -125,6 +126,25 @@ def ver(site_dir, rel):
         return rel + "?v=" + hashlib.sha256(f.read()).hexdigest()[:8]
 
 
+# Logo: wybrany wariant z folderu brand/ (kropka | kadr | thirds)
+LOGO = "kropka"
+LOGO_FILES = {
+    "kropka": ("kropka-horizontal", "kropka-mono-noring"),
+    "kadr": ("kadr-horizontal", "kadr-mono"),
+    "thirds": ("thirds-horizontal", "thirds-mono"),
+}
+
+
+def logo_svg(site_dir, part="horizontal"):
+    """Logo jako grafika wektorowa wstawiona w stronę; kolor z CSS (currentColor + .dot)."""
+    name = LOGO_FILES[LOGO][0 if part == "horizontal" else 1]
+    path = os.path.join(os.path.dirname(os.path.abspath(site_dir)), "brand", name + ".tpl.svg")
+    raw = open(path, encoding="utf-8").read()
+    raw = re.sub(r"<title>.*?</title>", "", raw)
+    raw = raw.replace('<svg xmlns="http://www.w3.org/2000/svg" ', '<svg class="logo" aria-hidden="true" focusable="false" ')
+    return raw.replace('fill="DOT"', 'class="dot"')
+
+
 NAV = [("Śluby", "#sluby"), ("Chrzty", "#chrzty"), ("Sesje", "#sesje"), ("Cennik", None),
        ("O mnie", "#o-mnie"), ("Kontakt", "#kontakt")]
 
@@ -164,17 +184,18 @@ def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home,
 <meta property="og:description" content="{esc(og_desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{SITE_URL}og-image.jpg">
-<meta name="theme-color" content="#2e4234">
-<link rel="icon" href="favicon.png" type="image/png">
+<meta name="theme-color" content="#1e2b3c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{ver(site_dir, 'assets/style.css')}">{ld_tag}
 </head>
 <body>
 <a class="skip" href="#tresc">Przejdź do treści</a>
 <header class="top">
  <div class="top__in wrap">
-  <a class="brand" href="./">Luke Photo Art</a>
+  <a class="brand" href="./" aria-label="Luke Photo Art, strona główna">{logo_svg(site_dir)}</a>
   <nav class="nav" id="menu" aria-label="Menu">
 {chr(10).join(nav)}
   </nav>
@@ -196,8 +217,11 @@ def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home,
       {contact_links}
     </div>
     <div class="foot">
-      <span>© 2026 Luke Photo Art, Grodzisk Mazowiecki</span>
-      <span>Strona nie używa plików cookies.</span>
+      <a class="foot__logo" href="./" aria-label="Luke Photo Art, strona główna">{logo_svg(site_dir)}</a>
+      <div class="foot__info">
+        <span>© 2026 Luke Photo Art, Grodzisk Mazowiecki</span>
+        <span>Strona nie używa plików cookies.</span>
+      </div>
     </div>
   </div>
 </footer>
@@ -224,6 +248,17 @@ def build(repo_dir):
     meta = json.load(open(os.path.join(repo_dir, "img-meta.json")))
     site_dir = os.path.join(repo_dir, "site")
     alts = {slug: alt for s in content["sections"] for slug, alt in s["photos"]}
+
+    hero = content["hero"]
+    hs = hero["slug"]
+    w16, h16 = meta[hs]
+    w8, h8 = round(w16 * 800 / max(w16, h16)), round(h16 * 800 / max(w16, h16))
+    wb, hb_ = hero["big"]
+    hero_img = (
+        f'<img src="img/{hs}-1600.jpg" srcset="img/{hs}-800.jpg {w8}w, img/{hs}-1600.jpg {w16}w, img/{hs}-2048.jpg {wb}w" '
+        f'sizes="(max-width: 900px) 100vw, 50vw" width="{wb}" height="{hb_}" alt="{esc(hero["alt"])}" '
+        f'fetchpriority="high" decoding="async">'
+    )
 
     strip = []
     for i, slug in enumerate(content["strip"]):
@@ -294,6 +329,7 @@ def build(repo_dir):
         "url": SITE_URL,
         "email": EMAIL,
         "image": SITE_URL + "og-image.jpg",
+        "logo": SITE_URL + "icon-512.png",
         "areaServed": "Grodzisk Mazowiecki i okolice",
         "address": {"@type": "PostalAddress", "addressLocality": "Grodzisk Mazowiecki", "addressCountry": "PL"},
         "sameAs": [INSTAGRAM],
@@ -311,13 +347,17 @@ def build(repo_dir):
     from_prices = from_prices[0].upper() + from_prices[1:] + "."
 
     main = f"""
-  <div class="hero wrap">
-    <h1>Zdjęcia, na których jesteście sobą.</h1>
-    <div class="hero__side">
-      <p>Jestem Łukasz. Fotografuję śluby, chrzty i sesje w Grodzisku Mazowieckim i okolicach. Mniej pozowania, więcej prawdziwych chwil.</p>
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="hero__text">
+      <p class="hero__kicker">Fotograf ślubny i rodzinny</p>
+      <h1 id="h-hero">Zdjęcia, na których jesteście sobą.</h1>
+      <p class="hero__lead">Jestem Łukasz. Fotografuję śluby, chrzty i sesje w Grodzisku Mazowieckim i okolicach. Mniej pozowania, więcej prawdziwych chwil.</p>
       {hero_cta}
     </div>
-  </div>
+    <div class="hero__photo">
+      {hero_img}
+    </div>
+  </section>
 
   <div class="strip" aria-label="Wybrane zdjęcia">
     <div class="strip__track" tabindex="0">
