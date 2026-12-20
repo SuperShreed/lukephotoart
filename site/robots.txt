@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lukephotoart.pl/sitemap.xml
+Sitemap: https://www.lukephotoart.pl/sitemap.xml

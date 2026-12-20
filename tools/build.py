@@ -7,7 +7,7 @@ import json
 import os
 import sys
 
-SITE_URL = "https://lukephotoart.pl/"
+SITE_URL = "https://www.lukephotoart.pl/"
 EMAIL = "kontakt@lukephotoart.pl"
 INSTAGRAM = "https://www.instagram.com/lukephotoart/"
 MAILTO = "mailto:" + EMAIL + "?subject=Zapytanie%20o%20termin"
