@@ -91,8 +91,17 @@ a { color: inherit; }
 .btn--small { padding: 11px 16px; font-size: 15px; }
 .btn--line { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
 .btn--line:hover { background: var(--ink); color: var(--paper); }
+.btn:has(.ico) { display: inline-flex; align-items: center; gap: 9px; }
+.ico { width: 18px; height: 18px; flex: none; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 10px; }
-.cta__mail { flex-basis: 100%; font-size: 16px; color: var(--muted); text-underline-offset: 4px; }
+.cta__mail { flex-basis: 100%; margin-top: 4px; font-size: 16px; color: var(--muted); }
+.cta__mail a { color: var(--ink); font-weight: 600; text-underline-offset: 4px; }
+a[data-copied] { position: relative; }
+a[data-copied]::after {
+  content: "Adres skopiowany"; position: absolute; left: 0; top: 100%; margin-top: 8px;
+  font: 600 13px/1 var(--sans); white-space: nowrap;
+  background: var(--sun); color: var(--ink); padding: 6px 9px; border-radius: 2px;
+}
 
 /* Otwarcie */
 .hero {

@@ -8,6 +8,19 @@
     });
   });
 
+  // Adres e-mail: kopiuj do schowka przy kliknięciu (na komputerze bez programu pocztowego mailto nic nie otwiera)
+  document.querySelectorAll('a[href^="mailto:"]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var addr = a.getAttribute('href').slice(7).split('?')[0];
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(addr).then(function () {
+        a.setAttribute('data-copied', '');
+        clearTimeout(a._copied);
+        a._copied = setTimeout(function () { a.removeAttribute('data-copied'); }, 2500);
+      }, function () {});
+    });
+  });
+
   // Podgląd zdjęć
   var box = document.querySelector('.lightbox');
   if (!box || typeof box.showModal !== 'function') return;

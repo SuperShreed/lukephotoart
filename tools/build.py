@@ -2,6 +2,7 @@
 
 Użycie (z katalogu repozytorium): python3 -I tools/build.py .
 """
+import hashlib
 import html
 import json
 import os
@@ -17,6 +18,12 @@ MAILTO = "mailto:" + EMAIL + "?subject=Zapytanie%20o%20termin"
 # Pusty = na stronie nie ma przycisków Zadzwoń i WhatsApp.
 PHONE = "509 840 648"
 WHATSAPP_TEXT = "Dzień dobry, chcę zapytać o wolny termin."
+
+# Proste ikony (własne, ogólne – nie logo żadnej firmy)
+ICON_PHONE = ('<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" '
+              'stroke-width="2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>')
+ICON_CHAT = ('<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" '
+             'stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>')
 
 # Cennik: (grupa, [(pakiet, opis, min. liczba zdjęć, cena w zł)])
 PRICING = [
@@ -112,6 +119,12 @@ def phone_links():
     return tel, wa
 
 
+def ver(site_dir, rel):
+    """Krótki skrót zawartości pliku – po zmianie CSS/JS przeglądarki pobiorą nową wersję."""
+    with open(os.path.join(site_dir, rel), "rb") as f:
+        return rel + "?v=" + hashlib.sha256(f.read()).hexdigest()[:8]
+
+
 def img_tag(slug, alt, meta, sizes, lazy=True):
     w, h = meta[slug]
     loading = ' loading="lazy"' if lazy else ""
@@ -166,9 +179,9 @@ def build(repo_dir):
         tel, wa = phone_links()
         hero_cta = (
             f'<div class="cta">\n'
-            f'        <a class="btn" href="{tel}">Zadzwoń: {esc(PHONE)}</a>\n'
-            f'        <a class="btn btn--line" href="{esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>\n'
-            f'        <a class="cta__mail" href="{MAILTO}">albo napisz e-mail</a>\n'
+            f'        <a class="btn" href="{tel}">{ICON_PHONE}Zadzwoń: {esc(PHONE)}</a>\n'
+            f'        <a class="btn btn--line" href="{esc(wa)}" target="_blank" rel="noopener">{ICON_CHAT}WhatsApp</a>\n'
+            f'        <span class="cta__mail">albo napisz: <a href="{MAILTO}">{EMAIL}</a></span>\n'
             f'      </div>'
         )
         contact_text = "Zadzwońcie albo napiszcie. Podajcie datę, miejsce i rodzaj uroczystości, a powiem, czy termin jest wolny, i przygotuję wycenę."
@@ -177,7 +190,7 @@ def build(repo_dir):
             f'      <a class="contact__big" href="{MAILTO}">{EMAIL}</a>\n'
             f'    </div>\n'
             f'    <div class="contact__more">\n'
-            f'      <a class="btn" href="{esc(wa)}" target="_blank" rel="noopener">Napisz na WhatsAppie</a>\n'
+            f'      <a class="btn" href="{esc(wa)}" target="_blank" rel="noopener">{ICON_CHAT}Napisz na WhatsAppie</a>\n'
             f'      <a class="contact__ig" href="{INSTAGRAM}" rel="me">Instagram: @lukephotoart</a>'
         )
     else:
@@ -222,7 +235,7 @@ def build(repo_dir):
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="{ver(site_dir, 'assets/style.css')}">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
@@ -319,7 +332,7 @@ def build(repo_dir):
   <p class="lightbox__caption"></p>
 </dialog>
 
-<script src="assets/site.js" defer></script>
+<script src="{ver(site_dir, 'assets/site.js')}" defer></script>
 </body>
 </html>
 """
