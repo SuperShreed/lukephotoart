@@ -81,11 +81,11 @@ def kropka_mono(face=serif, D=200, ring=True):
 # ---------- Option 2: "Kadr" – the name in a viewfinder ----------------------
 
 def kadr_word(face=serif, S=180, stroke_ratio=0.026, with_caps=True,
-              pad=(0.17, 0.15, 0.15), arm_ratio=0.2, dot_ratio=0.045):
+              pad=(0.17, 0.15, 0.15), arm_ratio=0.2, dot_ratio=0.045, boost=0.0):
     svg = SVG()
     word = Run(face, "Luke", S)
     x0, y0, x1, y1 = word.ink()
-    svg.add_path(word.path(), (x0, y0, x1, y1))
+    svg.add_path(word.path(), (x0, y0, x1, y1), boost=boost * S)
     px, pt, pb = (k * S for k in pad)
     fx0, fy0, fx1, fy1 = x0 - px, y0 - pt, x1 + px, y1 + pb
     arm, w = arm_ratio * S, stroke_ratio * S
@@ -114,13 +114,13 @@ def kadr_horizontal(face=serif, S=100, stroke_ratio=0.034, caps_ratio=0.25, trac
     return svg
 
 
-def kadr_mono(face=serif, D=200, stroke_ratio=0.036, s_ratio=0.74, arm_ratio=0.24, dot_ratio=0.06):
+def kadr_mono(face=serif, D=200, stroke_ratio=0.036, s_ratio=0.74, arm_ratio=0.24, dot_ratio=0.06, boost=0.0):
     svg = SVG()
     S = D * s_ratio
     word = Run(face, "L", S)
     x0, y0, x1, y1 = word.ink()
     ox, oy = -(x0 + x1) / 2 - D * 0.01, -(y0 + y1) / 2
-    svg.add_path(word.path(ox, oy), (x0 + ox, y0 + oy, x1 + ox, y1 + oy))
+    svg.add_path(word.path(ox, oy), (x0 + ox, y0 + oy, x1 + ox, y1 + oy), boost=boost * S)
     h = D / 2 - D * stroke_ratio
     arm, w = D * arm_ratio, D * stroke_ratio
     d = corner(-h, -h, arm, 1, 1) + " " + corner(h, h, arm, -1, -1)
@@ -177,10 +177,13 @@ VARIANTS = {
     "kadr-stacked": lambda: kadr_word(),
     "kadr-horizontal": lambda: kadr_horizontal(),
     "kadr-mono": lambda: kadr_mono(),
-    # wersje do małych rozmiarów: grubsze narożniki, większa kropka i większy napis
+    # wersje do małych rozmiarów: grubsze narożniki, większa kropka, większy napis
+    # i lekko pogrubione cienkie kreski liter (boost), żeby na ekranie wyglądały płynnie
     "kadr-small": lambda: kadr_horizontal(stroke_ratio=0.05, caps_ratio=0.31, track=0.15, gap=0.2,
-                                          pad=(0.14, 0.12, 0.12), arm_ratio=0.22, dot_ratio=0.065),
-    "kadr-icon": lambda: kadr_mono(stroke_ratio=0.06, s_ratio=0.8, arm_ratio=0.27, dot_ratio=0.085),
+                                          pad=(0.14, 0.12, 0.12), arm_ratio=0.22, dot_ratio=0.065,
+                                          boost=0.009),
+    "kadr-icon": lambda: kadr_mono(stroke_ratio=0.06, s_ratio=0.8, arm_ratio=0.27, dot_ratio=0.085,
+                                   boost=0.015),
     "thirds-stacked": lambda: thirds_stacked(),
     "thirds-horizontal": lambda: thirds_horizontal(),
     "thirds-mono": lambda: thirds_symbol(),

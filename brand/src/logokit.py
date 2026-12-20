@@ -122,8 +122,14 @@ class SVG:
     def __init__(self):
         self.items = []  # (kind, markup, bbox)
 
-    def add_path(self, d, bbox, fill="currentColor"):
-        self.items.append(f'<path d="{d}" fill="{fill}"/>')
+    def add_path(self, d, bbox, fill="currentColor", boost=0.0):
+        """boost > 0: obrys w kolorze wypełnienia – pogrubia cienkie kreski (wersje do małych rozmiarów)."""
+        if boost:
+            self.items.append(f'<path d="{d}" fill="{fill}" stroke="{fill}" stroke-width="{fmt(boost)}" stroke-linejoin="round"/>')
+            h = boost / 2
+            bbox = (bbox[0] - h, bbox[1] - h, bbox[2] + h, bbox[3] + h)
+        else:
+            self.items.append(f'<path d="{d}" fill="{fill}"/>')
         self._grow(bbox)
 
     def add_stroke(self, d, bbox, width, color="currentColor", cap="square"):
