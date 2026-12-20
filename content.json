@@ -1,0 +1,207 @@
+{
+ "strip": [
+  "slub-02",
+  "chrzest-01",
+  "sesja-para-01",
+  "slub-01",
+  "sesja-dzieci-01",
+  "slub-03",
+  "sesja-panienski-01"
+ ],
+ "sections": [
+  {
+   "id": "sluby",
+   "title": "Śluby",
+   "photos": [
+    [
+     "slub-01",
+     "Para młoda wychodzi z kościoła wśród płatków róż"
+    ],
+    [
+     "slub-02",
+     "Roześmiana para młoda idzie przez zieloną łąkę"
+    ],
+    [
+     "slub-03",
+     "Pan młody obejmuje roześmianą pannę młodą na polu z wiatrakiem w tle"
+    ],
+    [
+     "slub-04",
+     "Para młoda idzie nawą kościoła"
+    ],
+    [
+     "slub-05",
+     "Pocałunek pary młodej z bukietem białych kwiatów"
+    ],
+    [
+     "slub-06",
+     "Pan młody zakłada obrączkę pannie młodej"
+    ],
+    [
+     "slub-07",
+     "Przysięga małżeńska przy ołtarzu"
+    ],
+    [
+     "slub-08",
+     "Panna młoda z bukietem na tle zieleni"
+    ],
+    [
+     "slub-09",
+     "Pan młody unosi pannę młodą pod brzozą"
+    ],
+    [
+     "slub-10",
+     "Para młoda przy białej ławce nad stawem"
+    ],
+    [
+     "slub-11",
+     "Para młoda na drewnianym mostku w parku"
+    ],
+    [
+     "slub-12",
+     "Panna młoda podczas ceremonii w kościele"
+    ],
+    [
+     "slub-13",
+     "Obrączki ułożone na mchu"
+    ]
+   ]
+  },
+  {
+   "id": "chrzty",
+   "title": "Chrzty",
+   "photos": [
+    [
+     "chrzest-01",
+     "Roześmiany maluch siedzi w trawie obok dyni"
+    ],
+    [
+     "chrzest-02",
+     "Mama trzyma uśmiechniętego synka podczas chrztu"
+    ],
+    [
+     "chrzest-03",
+     "Niemowlę w opasce na ramieniu mamy"
+    ],
+    [
+     "chrzest-04",
+     "Polanie główki wodą podczas chrztu"
+    ],
+    [
+     "chrzest-05",
+     "Rodzice z synkiem na tle ceglanej ściany"
+    ],
+    [
+     "chrzest-06",
+     "Niemowlę w białym ubranku do chrztu"
+    ],
+    [
+     "chrzest-07",
+     "Rodzice z synkiem po ceremonii"
+    ],
+    [
+     "chrzest-08",
+     "Ceremonia chrztu w kościele"
+    ],
+    [
+     "chrzest-09",
+     "Maluch wybiera przedmioty na roczek"
+    ],
+    [
+     "chrzest-10",
+     "Rodzice z córeczką w ogrodzie"
+    ],
+    [
+     "chrzest-11",
+     "Tort na chrzest i roczek"
+    ]
+   ]
+  },
+  {
+   "id": "sesje",
+   "title": "Sesje",
+   "photos": [
+    [
+     "sesja-para-01",
+     "Roześmiana para podczas sesji w parku"
+    ],
+    [
+     "sesja-portret-01",
+     "Portret kobiety w białej sukience pod wierzbą"
+    ],
+    [
+     "sesja-dzieci-01",
+     "Chłopiec w kapeluszu podczas sesji w plenerze"
+    ],
+    [
+     "sesja-panienski-01",
+     "Uśmiechnięta przyszła panna młoda podczas wieczoru panieńskiego"
+    ],
+    [
+     "sesja-para-02",
+     "Para przytulona wśród zieleni"
+    ],
+    [
+     "sesja-dzieci-02",
+     "Chłopiec w kapeluszu spaceruje po trawie"
+    ],
+    [
+     "sesja-panienski-02",
+     "Przyjaciółki pozują razem w ogrodzie"
+    ],
+    [
+     "sesja-portret-02",
+     "Kobieta siedzi w trawie przy pniu drzewa"
+    ],
+    [
+     "sesja-para-03",
+     "Para przy drzewie obrośniętym bluszczem"
+    ],
+    [
+     "sesja-panienski-03",
+     "Makijaż przed wieczorem panieńskim"
+    ],
+    [
+     "sesja-dzieci-03",
+     "Chłopiec z piłką w parku"
+    ],
+    [
+     "sesja-portret-03",
+     "Portret kobiety na tle zieleni"
+    ],
+    [
+     "sesja-panienski-04",
+     "Kobieta siedzi na balkonie w czarnej sukience"
+    ],
+    [
+     "sesja-para-04",
+     "Para idzie za rękę przez park"
+    ],
+    [
+     "sesja-dzieci-04",
+     "Chłopiec siedzi w trawie w ciepłym świetle"
+    ],
+    [
+     "sesja-panienski-05",
+     "Kobieta pozuje na balkonie"
+    ],
+    [
+     "sesja-portret-04",
+     "Portret kobiety siedzącej na ławce"
+    ],
+    [
+     "sesja-dzieci-05",
+     "Chłopiec patrzy w górę w parku"
+    ],
+    [
+     "sesja-panienski-06",
+     "Portret kobiety na balkonie"
+    ],
+    [
+     "sesja-panienski-07",
+     "Przyjaciółki podczas przygotowań"
+    ]
+   ]
+  }
+ ]
+}
