@@ -141,6 +141,14 @@ def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home,
             nav.append(f'    <a href="#kontakt">{label}</a>')
         else:
             nav.append(f'    <a href="{home}{anchor}">{label}</a>')
+    if PHONE:
+        tel, wa = phone_links()
+        nav.append(
+            '    <div class="nav__cta">\n'
+            f'      <a class="btn" href="{tel}">{ICON_PHONE}Zadzwoń: {esc(PHONE)}</a>\n'
+            f'      <a class="btn btn--line" href="{esc(wa)}" target="_blank" rel="noopener">{ICON_CHAT}WhatsApp</a>\n'
+            '    </div>'
+        )
     ld_tag = f'\n<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ""
     page = f"""<!DOCTYPE html>
 <html lang="pl">
@@ -166,10 +174,14 @@ def write_page(name, *, site_dir, title, desc, url, og_title, og_desc, ld, home,
 <a class="skip" href="#tresc">Przejdź do treści</a>
 <header class="top wrap">
   <a class="brand" href="./">Luke Photo Art</a>
-  <nav class="nav" aria-label="Menu">
+  <nav class="nav" id="menu" aria-label="Menu">
 {chr(10).join(nav)}
   </nav>
-  <a class="btn btn--small" href="#kontakt">Sprawdź termin</a>
+  <a class="btn btn--small top__cta" href="#kontakt">Sprawdź termin</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="menu-btn__label">Menu</span>
+  </button>
 </header>
 
 <main id="tresc">{main}</main>

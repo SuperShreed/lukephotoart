@@ -8,6 +8,26 @@
     });
   });
 
+  // Menu na telefonie
+  var menuBtn = document.querySelector('.menu-btn');
+  var menu = document.getElementById('menu');
+  if (menuBtn && menu) {
+    var setMenu = function (open) {
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('menu-open', open);
+    };
+    var isOpen = function () { return menuBtn.getAttribute('aria-expanded') === 'true'; };
+    menuBtn.addEventListener('click', function () { setMenu(!isOpen()); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen()) { setMenu(false); menuBtn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !e.target.closest('.top')) setMenu(false);
+    });
+    matchMedia('(min-width: 901px)').addEventListener('change', function (m) { if (m.matches) setMenu(false); });
+  }
+
   // Adres e-mail: kopiuj do schowka przy kliknięciu (na komputerze bez programu pocztowego mailto nic nie otwiera)
   document.querySelectorAll('a[href^="mailto:"]').forEach(function (a) {
     a.addEventListener('click', function () {
