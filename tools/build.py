@@ -15,7 +15,7 @@ MAILTO = "mailto:" + EMAIL + "?subject=Zapytanie%20o%20termin"
 
 # Numer telefonu w formacie do wyświetlania, np. "600 123 456".
 # Pusty = na stronie nie ma przycisków Zadzwoń i WhatsApp.
-PHONE = ""
+PHONE = "509 840 648"
 WHATSAPP_TEXT = "Dzień dobry, chcę zapytać o wolny termin."
 
 # Cennik: (grupa, [(pakiet, opis, min. liczba zdjęć, cena w zł)])
