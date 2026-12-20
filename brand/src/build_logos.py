@@ -80,17 +80,18 @@ def kropka_mono(face=serif, D=200, ring=True):
 
 # ---------- Option 2: "Kadr" – the name in a viewfinder ----------------------
 
-def kadr_word(face=serif, S=180, stroke_ratio=0.026, with_caps=True):
+def kadr_word(face=serif, S=180, stroke_ratio=0.026, with_caps=True,
+              pad=(0.17, 0.15, 0.15), arm_ratio=0.2, dot_ratio=0.045):
     svg = SVG()
     word = Run(face, "Luke", S)
     x0, y0, x1, y1 = word.ink()
     svg.add_path(word.path(), (x0, y0, x1, y1))
-    px, pt, pb = 0.17 * S, 0.15 * S, 0.15 * S
+    px, pt, pb = (k * S for k in pad)
     fx0, fy0, fx1, fy1 = x0 - px, y0 - pt, x1 + px, y1 + pb
-    arm, w = 0.2 * S, stroke_ratio * S
+    arm, w = arm_ratio * S, stroke_ratio * S
     d = corner(fx0, fy0, arm, 1, 1) + " " + corner(fx1, fy1, arm, -1, -1)
     svg.add_stroke(d, (fx0, fy0, fx1, fy1), w)
-    r = 0.045 * S
+    r = dot_ratio * S
     svg.add_circle(fx1 - r, fy0 + r, r)
     if with_caps:
         caps = Run(caps_face, "PHOTO ART", S * 0.18, space_scale=0.35)
@@ -103,28 +104,28 @@ def kadr_word(face=serif, S=180, stroke_ratio=0.026, with_caps=True):
     return svg
 
 
-def kadr_horizontal(face=serif, S=100, stroke_ratio=0.034):
-    svg = kadr_word(face, S, stroke_ratio, with_caps=False)
+def kadr_horizontal(face=serif, S=100, stroke_ratio=0.034, caps_ratio=0.25, track=0.2, gap=0.22, **frame):
+    svg = kadr_word(face, S, stroke_ratio, with_caps=False, **frame)
     fx1 = svg.box[2]
-    caps = Run(caps_face, "PHOTO ART", S * 0.25, tracking_em=0.2)
+    caps = Run(caps_face, "PHOTO ART", S * caps_ratio, tracking_em=track)
     base = 0
-    ox = fx1 + 0.22 * S - caps.ink()[0]
+    ox = fx1 + gap * S - caps.ink()[0]
     svg.add_path(caps.path(ox, base), caps.ink(ox, base))
     return svg
 
 
-def kadr_mono(face=serif, D=200, stroke_ratio=0.036):
+def kadr_mono(face=serif, D=200, stroke_ratio=0.036, s_ratio=0.74, arm_ratio=0.24, dot_ratio=0.06):
     svg = SVG()
-    S = D * 0.74
+    S = D * s_ratio
     word = Run(face, "L", S)
     x0, y0, x1, y1 = word.ink()
     ox, oy = -(x0 + x1) / 2 - D * 0.01, -(y0 + y1) / 2
     svg.add_path(word.path(ox, oy), (x0 + ox, y0 + oy, x1 + ox, y1 + oy))
     h = D / 2 - D * stroke_ratio
-    arm, w = D * 0.24, D * stroke_ratio
+    arm, w = D * arm_ratio, D * stroke_ratio
     d = corner(-h, -h, arm, 1, 1) + " " + corner(h, h, arm, -1, -1)
     svg.add_stroke(d, (-h, -h, h, h), w)
-    r = D * 0.06
+    r = D * dot_ratio
     svg.add_circle(h - r - w / 2, -h + r + w / 2, r)
     return svg
 
@@ -176,6 +177,10 @@ VARIANTS = {
     "kadr-stacked": lambda: kadr_word(),
     "kadr-horizontal": lambda: kadr_horizontal(),
     "kadr-mono": lambda: kadr_mono(),
+    # wersje do małych rozmiarów: grubsze narożniki, większa kropka i większy napis
+    "kadr-small": lambda: kadr_horizontal(stroke_ratio=0.05, caps_ratio=0.31, track=0.15, gap=0.2,
+                                          pad=(0.14, 0.12, 0.12), arm_ratio=0.22, dot_ratio=0.065),
+    "kadr-icon": lambda: kadr_mono(stroke_ratio=0.06, s_ratio=0.8, arm_ratio=0.27, dot_ratio=0.085),
     "thirds-stacked": lambda: thirds_stacked(),
     "thirds-horizontal": lambda: thirds_horizontal(),
     "thirds-mono": lambda: thirds_symbol(),
@@ -186,7 +191,7 @@ def build(out_dir, dot="#A62C34"):
     os.makedirs(out_dir, exist_ok=True)
     meta = {}
     for name, fn in VARIANTS.items():
-        svg, (w, h) = fn().render(pad=0, square=name.endswith("mono") or name.endswith("noring"),
+        svg, (w, h) = fn().render(pad=0, square=name.endswith(("mono", "noring", "icon")),
                                   title="Luke Photo Art")
         with open(os.path.join(out_dir, name + ".tpl.svg"), "w") as f:
             f.write(svg)

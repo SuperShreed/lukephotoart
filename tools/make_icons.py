@@ -37,12 +37,12 @@ def tile_svg(mono, radius_ratio, inset_ratio=0.17):
 async def main():
     sys.path.insert(0, os.path.join(repo, "tools"))
     import build  # noqa: E402  (LOGO i LOGO_FILES z build.py)
-    mono = build.LOGO_FILES[build.LOGO][1]
-    rounded = tile_svg(mono, 0.22)
-    square = tile_svg(mono, 0.0)
+    files = build.LOGO_FILES[build.LOGO]
+    rounded = tile_svg(files["favicon"], 0.22, 0.13 if files["favicon"] != files["icon"] else 0.17)
+    square = tile_svg(files["icon"], 0.0)
     open(os.path.join(site, "favicon.svg"), "w").write(rounded)
 
-    vb, stacked = inner(build.LOGO_FILES[build.LOGO][0].replace("horizontal", "stacked"), NAVY, DOT_LIGHT_BG)
+    vb, stacked = inner(files["stacked"], NAVY, DOT_LIGHT_BG)
     fonts = os.path.join(site, "assets", "fonts")
     og = f'''<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{{font-family:S;src:url("file://{fonts}/schibsted-grotesk-latin-ext-wght-normal.woff2");font-weight:400 900;unicode-range:U+0100-02BA}}

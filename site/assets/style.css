@@ -70,7 +70,7 @@ a { color: inherit; }
 }
 [id] { scroll-margin-top: 90px; }
 .brand {
-  display: block; height: 32px; margin-right: auto;
+  display: block; height: 38px; margin-right: auto;
   color: var(--ink); text-decoration: none;
 }
 .nav { display: flex; gap: 26px; }
@@ -289,7 +289,7 @@ a[data-copied]::after {
   margin-top: clamp(64px, 10vh, 120px); padding-top: 24px;
   border-top: 1px solid #3a4a5e; font-size: 14px; color: var(--light-muted);
 }
-.foot__logo { display: block; height: 26px; color: var(--light); }
+.foot__logo { display: block; height: 30px; color: var(--light); }
 .foot__logo .dot { fill: #c8474f; }
 .foot__info { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
@@ -318,7 +318,7 @@ a[data-copied]::after {
 @media (max-width: 900px) {
   .top__in { gap: 12px; padding-top: 12px; padding-bottom: 12px; }
   [id] { scroll-margin-top: 80px; }
-  .brand { height: 28px; }
+  .brand { height: 34px; }
   .menu-btn { display: inline-flex; }
   .nav { display: none; }
   .menu-open .nav {
@@ -346,7 +346,7 @@ a[data-copied]::after {
 }
 @media (max-width: 560px) {
   body { font-size: 17px; }
-  .brand { height: 26px; }
+  .brand { height: 32px; }
   .top__cta { display: none; }
   .hero__kicker { margin-bottom: 20px; }
   .gallery { columns: 2; column-gap: 6px; }

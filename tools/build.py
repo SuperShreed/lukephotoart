@@ -127,17 +127,22 @@ def ver(site_dir, rel):
 
 
 # Logo: wybrany wariant z folderu brand/ (kropka | kadr | thirds)
-LOGO = "kropka"
+LOGO = "kadr"
+# header – nagłówek i stopka, stacked – obrazek do udostępniania,
+# icon – duże ikony (telefon), favicon – ikonka w karcie przeglądarki
 LOGO_FILES = {
-    "kropka": ("kropka-horizontal", "kropka-mono-noring"),
-    "kadr": ("kadr-horizontal", "kadr-mono"),
-    "thirds": ("thirds-horizontal", "thirds-mono"),
+    "kropka": {"header": "kropka-horizontal", "stacked": "kropka-stacked",
+               "icon": "kropka-mono-noring", "favicon": "kropka-mono-noring"},
+    "kadr": {"header": "kadr-small", "stacked": "kadr-stacked",
+             "icon": "kadr-mono", "favicon": "kadr-icon"},
+    "thirds": {"header": "thirds-horizontal", "stacked": "thirds-stacked",
+               "icon": "thirds-mono", "favicon": "thirds-mono"},
 }
 
 
-def logo_svg(site_dir, part="horizontal"):
+def logo_svg(site_dir, role="header"):
     """Logo jako grafika wektorowa wstawiona w stronę; kolor z CSS (currentColor + .dot)."""
-    name = LOGO_FILES[LOGO][0 if part == "horizontal" else 1]
+    name = LOGO_FILES[LOGO][role]
     path = os.path.join(os.path.dirname(os.path.abspath(site_dir)), "brand", name + ".tpl.svg")
     raw = open(path, encoding="utf-8").read()
     raw = re.sub(r"<title>.*?</title>", "", raw)
